@@ -1,7 +1,27 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LookupController;
+use App\Http\Controllers\PublicReportController;
 use Illuminate\Support\Facades\Route;
+
+// =========================================================================
+// 1. HALAMAN PUBLIK (TANPA LOGIN)
+// =========================================================================
+Route::get('/', [PublicReportController::class, 'home'])->name('home');
+Route::get('/laporan-publik', [PublicReportController::class, 'index'])->name('public.reports.index');
+Route::get('/laporan-publik/{report:report_code}', [PublicReportController::class, 'show'])->name('public.reports.show');
+
+// =========================================================================
+// 2. LOOKUP JSON (Cascading Wilayah Lampung, Kategori, Nominatim Proxy)
+// =========================================================================
+Route::prefix('lookup')->name('lookup.')->group(function () {
+    Route::get('/regencies/{regency}/districts', [LookupController::class, 'districts'])->name('districts');
+    Route::get('/infrastructure-categories/{category}/damages', [LookupController::class, 'damages'])->name('damages');
+    Route::get('/reverse-geocode', [LookupController::class, 'reverseGeocode'])
+        ->middleware('throttle:30,1')
+        ->name('reverse-geocode');
+});
 
 // =========================================================================
 // 3. AUTENTIKASI & RESET KATA SANDI
