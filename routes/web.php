@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LookupController;
+use App\Http\Controllers\Masyarakat\ReportController as MasyarakatReportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicReportController;
 use Illuminate\Support\Facades\Route;
@@ -52,4 +53,16 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifikasi/{notification}/buka', [NotificationController::class, 'open'])->name('notifications.open');
     Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+});
+
+// =========================================================================
+// 5. AREA MASYARAKAT
+// =========================================================================
+Route::middleware(['auth', 'role:masyarakat'])->prefix('masyarakat')->name('masyarakat.')->group(function () {
+    Route::get('/dashboard', [MasyarakatReportController::class, 'dashboard'])->name('dashboard');
+    Route::get('/laporan', [MasyarakatReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan/buat', [MasyarakatReportController::class, 'create'])->name('reports.create');
+    Route::post('/laporan', [MasyarakatReportController::class, 'store'])->name('reports.store');
+    Route::get('/laporan/{report}', [MasyarakatReportController::class, 'show'])->name('reports.show');
+    Route::post('/laporan/{report}/batalkan', [MasyarakatReportController::class, 'cancel'])->name('reports.cancel');
 });
