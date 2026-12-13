@@ -1,58 +1,46 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# RoadResQ Web — Provinsi Lampung
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Informasi Pelaporan dan Monitoring Kerusakan Infrastruktur Publik Wilayah **Provinsi Lampung** (15 Kabupaten/Kota & 229 Kecamatan), dibangun berdasarkan dokumen [PRDv1.3.md](./PRDv1.3.md).
 
-## About Laravel
+## Fitur Utama (MVP Rilis 1)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Akses Publik (Tanpa Login):** Daftar & detail laporan terverifikasi (`Diverifikasi`, `Dalam Penanganan`, `Selesai`, tidak diarsipkan) dengan pencarian/filter se-Provinsi Lampung, peta lokasi **Leaflet + OpenStreetMap**, foto awal & penyelesaian, serta **Catatan Perkembangan** publik (tanpa data pribadi pelapor dan tanpa Catatan Internal).
+- **Masyarakat:** Registrasi, login, lupa/reset kata sandi, buat laporan **tanpa pemilihan urgensi**, peta interaktif **Leaflet + OpenStreetMap** yang langsung memusat ke lokasi pengguna saat ini (seperti Google Maps) via HTML5 Geolocation API + **Nominatim** reverse geocoding ke Kabupaten/Kota & Kecamatan Provinsi Lampung (dengan fallback dropdown manual), unggah **1–15 foto awal** (JPEG/WebP, maks 1 MB/foto, hapus EXIF otomatis), pantau riwayat, serta batalkan sebelum verifikasi.
+- **Pegawai Dinas:** Menerima **notifikasi dalam aplikasi & email** saat laporan baru masuk, **menentukan & mengubah tingkat urgensi** secara eksklusif (`Rendah`, `Sedang`, `Tinggi`, `Darurat`), mendapatkan **rekomendasi otomatis Pengawas Lapangan sesuai kecamatan lokasi** dengan opsi **"Ubah Pengawas Kecamatan"**, mengalihkan penugasan (1 laporan = 1 Pengawas aktif), serta ekspor rekapitulasi global **PDF & XLSX**.
+- **Pengawas Lapangan (Per Kecamatan Lampung):** Ruang kerja internal ketat hanya pada laporan yang ditugaskan (`ended_at IS NULL`), melihat tingkat urgensi dari Pegawai Dinas (hanya-baca), verifikasi/tolak dengan alasan wajib, pembaruan status + **Catatan Perkembangan** & **Catatan Internal**, unggah **1–15 foto penyelesaian** (terpisah dari kuota foto awal), serta ekspor **PDF & XLSX** khusus tugasnya.
+- **Super Admin:** Laporan agregat tingkat sistem se-Provinsi Lampung (tampilan layar), manajemen pengguna & pemetaan kecamatan Pengawas Lapangan, master data 15 Kabupaten/Kota & 229 Kecamatan Lampung, manajemen kategori infrastruktur & jenis kerusakan, indeks arsip non-privat khusus status final (`Selesai`, `Ditolak`, `Dibatalkan`) dengan alasan wajib (tanpa hapus permanen), monitoring `Email Notification Logs` + retry manual, serta konfigurasi sistem.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Akun Demo Hasil Seeder
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Semua akun demo menggunakan kata sandi: `password123`
 
-## Learning Laravel
+| Role | Email | Keterangan |
+|---|---|---|
+| Super Admin | `admin@roadresq.lampung.local` | Kelola sistem, wilayah, akun, kategori, arsip |
+| Pegawai Dinas | `dinas@roadresq.lampung.local` | Tinjau laporan baru, tentukan urgensi, tugaskan pengawas |
+| Pengawas Lapangan | `pengawas.kedaton@roadresq.lampung.local` | Pengawas Kecamatan Kedaton (tersedia juga 41 kecamatan lain di Lampung, mis. `pengawas.rajabasa@...`, `pengawas.natar@...`, `pengawas.metro-pusat@...`, `pengawas.pringsewu@...`) |
+| Masyarakat | `warga@roadresq.lampung.local` | Pelapor masyarakat |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Menjalankan di Lingkungan Lokal (Laragon)
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. Pastikan **PostgreSQL** Laragon berjalan dan database `roadresq_v1` sudah tersedia (konfigurasi di `.env`).
+2. Jalankan migrasi & seeder:
+   ```powershell
+   php artisan migrate:fresh --seed
+   php artisan storage:link
+   ```
+3. Build aset frontend (Tailwind CSS v4 + Leaflet):
+   ```powershell
+   npm run build
+   ```
+4. Jalankan queue worker agar email notifikasi terkirim ke **Mailpit** (`127.0.0.1:1025`):
+   ```powershell
+   php artisan queue:work
+   ```
+5. Akses web melalui Laragon virtual host `http://roadresq-v1.test` atau jalankan `php artisan serve`.
+6. Jalankan pengujian otomatis:
+   ```powershell
+   php artisan test
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+> **Catatan Docker & Mailpit:** Aplikasi ini sudah dirancang **Docker-ready** (seluruh konfigurasi via `.env`). Proses containerisasi Docker/Docker Compose (termasuk container Mailpit di port SMTP `1025` dan Web UI `8025`) dapat disusun manual sesuai kebutuhan deployment Anda.
