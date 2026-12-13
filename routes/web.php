@@ -5,6 +5,7 @@ use App\Http\Controllers\Dinas\ReportController as DinasReportController;
 use App\Http\Controllers\LookupController;
 use App\Http\Controllers\Masyarakat\ReportController as MasyarakatReportController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Pengawas\ReportController as PengawasReportController;
 use App\Http\Controllers\PublicReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -82,4 +83,22 @@ Route::middleware(['auth', 'role:pegawai_dinas'])->prefix('dinas')->name('dinas.
     Route::get('/ekspor', [DinasReportController::class, 'exportsIndex'])->name('exports.index');
     Route::get('/ekspor/pdf', [DinasReportController::class, 'exportPdf'])->name('exports.pdf');
     Route::get('/ekspor/xlsx', [DinasReportController::class, 'exportXlsx'])->name('exports.xlsx');
+});
+
+// =========================================================================
+// 7. AREA PENGAWAS LAPANGAN (Hanya Laporan Ditugaskan, Tanpa Ubah Urgensi)
+// =========================================================================
+Route::middleware(['auth', 'role:pengawas_lapangan'])->prefix('pengawas')->name('pengawas.')->group(function () {
+    Route::get('/dashboard', [PengawasReportController::class, 'dashboard'])->name('dashboard');
+    Route::get('/tugas', [PengawasReportController::class, 'index'])->name('reports.index');
+    Route::get('/tugas/{report}', [PengawasReportController::class, 'show'])->name('reports.show');
+    Route::post('/tugas/{report}/verifikasi', [PengawasReportController::class, 'verify'])->name('reports.verify');
+    Route::post('/tugas/{report}/tolak', [PengawasReportController::class, 'reject'])->name('reports.reject');
+    Route::post('/tugas/{report}/mulai', [PengawasReportController::class, 'startHandling'])->name('reports.start');
+    Route::post('/tugas/{report}/progres', [PengawasReportController::class, 'progress'])->name('reports.progress');
+    Route::post('/tugas/{report}/selesai', [PengawasReportController::class, 'complete'])->name('reports.complete');
+
+    Route::get('/ekspor', [PengawasReportController::class, 'exportsIndex'])->name('exports.index');
+    Route::get('/ekspor/pdf', [PengawasReportController::class, 'exportPdf'])->name('exports.pdf');
+    Route::get('/ekspor/xlsx', [PengawasReportController::class, 'exportXlsx'])->name('exports.xlsx');
 });
