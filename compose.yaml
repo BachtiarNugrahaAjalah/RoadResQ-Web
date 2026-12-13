@@ -1,0 +1,130 @@
+services:
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: nginx
+    container_name: roadresq_nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - storage_public:/var/www/html/storage/app/public:ro
+    depends_on:
+      - app
+    networks:
+      - roadresq_net
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    container_name: roadresq_app
+    environment:
+      APP_NAME: "RoadResQ Web"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: "base64:aqujnXEe/NcZuiTCFGYMgHSMDeICmPea1X+JP3J3fMk="
+      APP_URL: "http://localhost:8080"
+      APP_LOCALE: id
+      APP_FALLBACK_LOCALE: id
+      APP_TIMEZONE: Asia/Jakarta
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: roadresq_v1
+      DB_USERNAME: postgres
+      DB_PASSWORD: roadresq_secret
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      FILESYSTEM_DISK: public
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_FROM_ADDRESS: "noreply@roadresq.lampung.local"
+      MAIL_FROM_NAME: "RoadResQ Web"
+      NOMINATIM_BASE_URL: "https://nominatim.openstreetmap.org"
+      NOMINATIM_USER_AGENT: "RoadResQWeb-Lampung/1.3 (noreply@roadresq.lampung.local)"
+    volumes:
+      - storage_public:/var/www/html/storage/app/public
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    networks:
+      - roadresq_net
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app
+    container_name: roadresq_worker
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3"]
+    environment:
+      APP_NAME: "RoadResQ Web"
+      APP_ENV: local
+      APP_KEY: "base64:aqujnXEe/NcZuiTCFGYMgHSMDeICmPea1X+JP3J3fMk="
+      APP_URL: "http://localhost:8080"
+      APP_TIMEZONE: Asia/Jakarta
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: roadresq_v1
+      DB_USERNAME: postgres
+      DB_PASSWORD: roadresq_secret
+      QUEUE_CONNECTION: database
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_FROM_ADDRESS: "noreply@roadresq.lampung.local"
+      MAIL_FROM_NAME: "RoadResQ Web"
+    volumes:
+      - storage_public:/var/www/html/storage/app/public
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    networks:
+      - roadresq_net
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: roadresq_postgres
+    environment:
+      POSTGRES_DB: roadresq_v1
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: roadresq_secret
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d roadresq_v1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - roadresq_net
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: roadresq_mailpit
+    ports:
+      - "8025:8025"
+    networks:
+      - roadresq_net
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  storage_public:
+
+networks:
+  roadresq_net:
+    driver: bridge
