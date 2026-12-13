@@ -1,9 +1,164 @@
 @import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../../resources/views/**/*.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-secondary: 'Inter', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --color-navy-950: #0B132B;
+    --color-navy-900: #1C2541;
+    --color-navy-800: #283655;
+    --color-navy-700: #3A506B;
+    --color-navy-600: #4A6482;
+    --color-navy-100: #E4EBF2;
+    --color-navy-50: #F2F5F9;
+
+    --color-cyan-accent: #5BC0DE;
+    --color-cyan-accent-dark: #2EA3C7;
+    --color-cyan-accent-soft: #E9F7FB;
+
+    --color-sand-accent: #F4D6B0;
+    --color-sand-soft: #FDF6EC;
+
+    --color-amber-accent: #D97706;
+    --color-amber-accent-hover: #B45309;
+
+    --color-brand-50: #F2F5F9;
+    --color-brand-100: #E4EBF2;
+    --color-brand-200: #C2D4E6;
+    --color-brand-300: #5BC0DE;
+    --color-brand-400: #5BC0DE;
+    --color-brand-500: #3A506B;
+    --color-brand-600: #3A506B;
+    --color-brand-700: #1C2541;
+    --color-brand-800: #283655;
+    --color-brand-900: #1C2541;
+    --color-brand-950: #0B132B;
+    --color-surface: #F6F8FB;
+}
+
+@layer base {
+    html,
+    body {
+        font-family: var(--font-sans);
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        font-family: var(--font-sans);
+        letter-spacing: -0.02em;
+    }
+
+    td,
+    th,
+    textarea,
+    select,
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="search"],
+    input[type="tel"],
+    input[type="url"],
+    .font-secondary {
+        font-family: var(--font-secondary);
+    }
+
+    code,
+    pre,
+    .font-mono {
+        font-family: var(--font-mono);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="search"],
+    input[type="tel"],
+    input[type="url"],
+    select,
+    textarea {
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    input[type="search"]:focus,
+    input[type="tel"]:focus,
+    input[type="url"]:focus,
+    select:focus,
+    textarea:focus {
+        outline: none;
+        border-color: #3A506B;
+        box-shadow: 0 0 0 3px rgb(91 192 222 / 0.28);
+    }
+}
+
+.sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.25) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(148, 163, 184, 0.25);
+    border-radius: 9999px;
+}
+
+@media (min-width: 1024px) {
+    html.sidebar-collapsed #app-sidebar {
+        width: 4.75rem;
+    }
+
+    html.sidebar-collapsed #app-shell {
+        padding-left: 4.75rem;
+    }
+
+    html.sidebar-collapsed .sidebar-label,
+    html.sidebar-collapsed .sidebar-section-title,
+    html.sidebar-collapsed .sidebar-brand-text,
+    html.sidebar-collapsed .sidebar-user-meta,
+    html.sidebar-collapsed .sidebar-cta-text,
+    html.sidebar-collapsed .sidebar-badge-count {
+        display: none;
+    }
+
+    html.sidebar-collapsed .sidebar-nav-link,
+    html.sidebar-collapsed .sidebar-cta-btn,
+    html.sidebar-collapsed .sidebar-footer-btn,
+    html.sidebar-collapsed .sidebar-brand-link,
+    html.sidebar-collapsed .sidebar-user-card {
+        justify-content: center;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+
+    html.sidebar-collapsed .sidebar-collapse-icon {
+        transform: rotate(180deg);
+    }
+}
+
+.leaflet-container {
+    z-index: 10;
+    font-family: var(--font-sans);
 }
