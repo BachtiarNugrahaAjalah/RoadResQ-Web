@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\RegionController as AdminRegionController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dinas\ReportController as DinasReportController;
 use App\Http\Controllers\LookupController;
@@ -101,4 +105,27 @@ Route::middleware(['auth', 'role:pengawas_lapangan'])->prefix('pengawas')->name(
     Route::get('/ekspor', [PengawasReportController::class, 'exportsIndex'])->name('exports.index');
     Route::get('/ekspor/pdf', [PengawasReportController::class, 'exportPdf'])->name('exports.pdf');
     Route::get('/ekspor/xlsx', [PengawasReportController::class, 'exportXlsx'])->name('exports.xlsx');
+});
+
+// =========================================================================
+// 8. AREA SUPER ADMIN (Agregat, Pengguna, Wilayah Lampung, Kategori)
+// =========================================================================
+Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('/pengguna', [AdminUserController::class, 'index'])->name('users.index');
+    Route::post('/pengguna', [AdminUserController::class, 'store'])->name('users.store');
+    Route::put('/pengguna/{user}', [AdminUserController::class, 'update'])->name('users.update');
+
+    Route::get('/wilayah', [AdminRegionController::class, 'index'])->name('regions.index');
+    Route::post('/wilayah/kabupaten', [AdminRegionController::class, 'storeRegency'])->name('regions.regencies.store');
+    Route::post('/wilayah/kabupaten/{regency}/toggle', [AdminRegionController::class, 'toggleRegency'])->name('regions.regencies.toggle');
+    Route::post('/wilayah/kecamatan', [AdminRegionController::class, 'storeDistrict'])->name('regions.districts.store');
+    Route::post('/wilayah/kecamatan/{district}/toggle', [AdminRegionController::class, 'toggleDistrict'])->name('regions.districts.toggle');
+
+    Route::get('/kategori', [AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::post('/kategori/infrastruktur', [AdminCategoryController::class, 'storeInfrastructure'])->name('categories.infra.store');
+    Route::post('/kategori/infrastruktur/{category}/toggle', [AdminCategoryController::class, 'toggleInfrastructure'])->name('categories.infra.toggle');
+    Route::post('/kategori/kerusakan', [AdminCategoryController::class, 'storeDamage'])->name('categories.damage.store');
+    Route::post('/kategori/kerusakan/{damage}/toggle', [AdminCategoryController::class, 'toggleDamage'])->name('categories.damage.toggle');
 });
