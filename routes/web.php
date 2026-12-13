@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Dinas\ReportController as DinasReportController;
 use App\Http\Controllers\LookupController;
 use App\Http\Controllers\Masyarakat\ReportController as MasyarakatReportController;
 use App\Http\Controllers\NotificationController;
@@ -65,4 +66,20 @@ Route::middleware(['auth', 'role:masyarakat'])->prefix('masyarakat')->name('masy
     Route::post('/laporan', [MasyarakatReportController::class, 'store'])->name('reports.store');
     Route::get('/laporan/{report}', [MasyarakatReportController::class, 'show'])->name('reports.show');
     Route::post('/laporan/{report}/batalkan', [MasyarakatReportController::class, 'cancel'])->name('reports.cancel');
+});
+
+// =========================================================================
+// 6. AREA PEGAWAI DINAS (Urgensi Eksklusif, Penugasan per Kecamatan, Ekspor Global)
+// =========================================================================
+Route::middleware(['auth', 'role:pegawai_dinas'])->prefix('dinas')->name('dinas.')->group(function () {
+    Route::get('/dashboard', [DinasReportController::class, 'dashboard'])->name('dashboard');
+    Route::get('/laporan', [DinasReportController::class, 'index'])->name('reports.index');
+    Route::get('/laporan/{report}', [DinasReportController::class, 'show'])->name('reports.show');
+    Route::post('/laporan/{report}/tugaskan', [DinasReportController::class, 'assign'])->name('reports.assign');
+    Route::post('/laporan/{report}/urgensi', [DinasReportController::class, 'updateUrgency'])->name('reports.urgency');
+    Route::post('/laporan/{report}/alihkan', [DinasReportController::class, 'reassign'])->name('reports.reassign');
+
+    Route::get('/ekspor', [DinasReportController::class, 'exportsIndex'])->name('exports.index');
+    Route::get('/ekspor/pdf', [DinasReportController::class, 'exportPdf'])->name('exports.pdf');
+    Route::get('/ekspor/xlsx', [DinasReportController::class, 'exportXlsx'])->name('exports.xlsx');
 });
