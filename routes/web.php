@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\ArchiveController as AdminArchiveController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\RegionController as AdminRegionController;
+use App\Http\Controllers\Admin\SystemController as AdminSystemController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Dinas\ReportController as DinasReportController;
@@ -108,7 +110,7 @@ Route::middleware(['auth', 'role:pengawas_lapangan'])->prefix('pengawas')->name(
 });
 
 // =========================================================================
-// 8. AREA SUPER ADMIN (Agregat, Pengguna, Wilayah Lampung, Kategori)
+// 8. AREA SUPER ADMIN (Agregat, Pengguna, Wilayah Lampung, Kategori, Arsip Final)
 // =========================================================================
 Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
@@ -128,4 +130,14 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('admin')->name('admin.')
     Route::post('/kategori/infrastruktur/{category}/toggle', [AdminCategoryController::class, 'toggleInfrastructure'])->name('categories.infra.toggle');
     Route::post('/kategori/kerusakan', [AdminCategoryController::class, 'storeDamage'])->name('categories.damage.store');
     Route::post('/kategori/kerusakan/{damage}/toggle', [AdminCategoryController::class, 'toggleDamage'])->name('categories.damage.toggle');
+
+    Route::get('/arsip', [AdminArchiveController::class, 'index'])->name('archives.index');
+    Route::post('/arsip/{report}/arsipkan', [AdminArchiveController::class, 'archive'])->name('archives.archive');
+    Route::post('/arsip/{report}/pulihkan', [AdminArchiveController::class, 'restore'])->name('archives.restore');
+
+    Route::get('/log-email', [AdminSystemController::class, 'emailLogs'])->name('email-logs.index');
+    Route::post('/log-email/{log}/retry', [AdminSystemController::class, 'retryEmail'])->name('email-logs.retry');
+
+    Route::get('/konfigurasi', [AdminSystemController::class, 'settings'])->name('settings.index');
+    Route::put('/konfigurasi', [AdminSystemController::class, 'updateSettings'])->name('settings.update');
 });
