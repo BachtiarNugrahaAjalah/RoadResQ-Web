@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LookupController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PublicReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,7 +40,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // =========================================================================
-// 4. AREA TERAUTENTIKASI UMUM (Logout & Profil)
+// 4. AREA TERAUTENTIKASI UMUM (Logout, Profil, Notifikasi)
 // =========================================================================
 Route::middleware(['auth', 'role'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -47,4 +48,8 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::get('/profil', [AuthController::class, 'showProfile'])->name('profile.show');
     Route::put('/profil', [AuthController::class, 'updateProfile'])->name('profile.update');
     Route::put('/profil/kata-sandi', [AuthController::class, 'updatePassword'])->name('profile.password');
+
+    Route::get('/notifikasi', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifikasi/{notification}/buka', [NotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/notifikasi/baca-semua', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 });
