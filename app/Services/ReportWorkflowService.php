@@ -78,7 +78,7 @@ class ReportWorkflowService
                 'reporter_id' => $reporter->id,
                 'regency_id' => $district->regency_id,
                 'district_id' => $district->id,
-                'district_detection_source' => in_array($data['district_detection_source'] ?? 'manual', ['auto', 'manual'], true)
+                'district_detection_source' => in_array($data['district_detection_source'] ?? null, ['auto', 'manual'], true)
                     ? $data['district_detection_source']
                     : 'manual',
                 'infrastructure_category_id' => $damage->infrastructure_category_id,
